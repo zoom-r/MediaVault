@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Data\MediaVault.Data\MediaVault.Data.csproj" />
+    <ProjectReference Include="..\..\Data\MediaVault.Data.Models\MediaVault.Data.Models.csproj" />
+    <ProjectReference Include="..\..\Web\MediaVault.Web.ViewModels\MediaVault.Web.ViewModels.csproj" />
+    <ProjectReference Include="..\..\MediaVault.Common\MediaVault.Common.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

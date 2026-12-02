@@ -1,0 +1,9 @@
+/_course-materials
+/_plans
+.DS_Store
+bin/
+obj/
+.idea/
+.vs/
+*.user
+appsettings.Development.json
