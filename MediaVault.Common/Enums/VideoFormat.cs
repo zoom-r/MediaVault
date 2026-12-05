@@ -4,6 +4,5 @@ public enum VideoFormat
 {
     UltraHD4K = 1,
     BluRay = 2,
-    DVD = 3,
-    Damaged = 4
+    DVD = 3
 }

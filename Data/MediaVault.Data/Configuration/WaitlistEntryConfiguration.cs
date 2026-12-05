@@ -9,6 +9,7 @@ public class WaitlistEntryConfiguration: IEntityTypeConfiguration<WaitlistEntry>
 {
     public void Configure(EntityTypeBuilder<WaitlistEntry> builder)
     {
+        builder.ToTable("WaitlistEntries");
         builder.HasKey(w => w.Id);
 
         builder.Property(p => p.RequestedAt)
