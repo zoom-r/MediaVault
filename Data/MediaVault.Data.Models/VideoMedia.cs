@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MediaVault.Data.Models;
 
-[Comment("Video media item such as a movie, TV series season, or disc release")]
 public class VideoMedia: MediaItem
 {
     [Comment("Format of the video media item")]

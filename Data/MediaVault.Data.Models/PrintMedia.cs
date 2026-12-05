@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MediaVault.Data.Models;
 
-[Comment("Printed media item such as a book, comic, graphic novel, manga, or artbook")]
 public class PrintMedia: MediaItem
 {
     [Comment("Format of the printed media item")]

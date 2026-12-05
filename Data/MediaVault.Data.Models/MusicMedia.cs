@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MediaVault.Data.Models;
 
-[Comment("Music media item such as a CD, vinyl record, cassette, or digital release")]
 public class MusicMedia: MediaItem
 {
     [Comment("Format of the music media item")]
