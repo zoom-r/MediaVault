@@ -10,6 +10,7 @@ public class PhysicalCopyConfiguration: IEntityTypeConfiguration<PhysicalCopy>
 {
     public void Configure(EntityTypeBuilder<PhysicalCopy> builder)
     {
+        builder.ToTable("PhysicalCopies");
         builder.HasKey(pc => pc.Id);
         
         builder.Property(p => p.InventoryNumber)
