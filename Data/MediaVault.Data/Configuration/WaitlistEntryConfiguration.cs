@@ -16,7 +16,8 @@ public class WaitlistEntryConfiguration: IEntityTypeConfiguration<WaitlistEntry>
         
         builder.Property(p => p.Status)
             .IsRequired()
-            .HasDefaultValue(WaitlistStatus.Waiting);
+            .HasDefaultValue(WaitlistStatus.Waiting)
+            .HasSentinel(0);
         
         builder.HasOne(w => w.MediaItem)
             .WithMany(m => m.WaitlistEntries)

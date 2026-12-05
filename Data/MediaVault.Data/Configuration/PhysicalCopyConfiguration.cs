@@ -20,11 +20,13 @@ public class PhysicalCopyConfiguration: IEntityTypeConfiguration<PhysicalCopy>
 
         builder.Property(p => p.Condition)
             .IsRequired()
-            .HasDefaultValue(ItemCondition.Good);
+            .HasDefaultValue(ItemCondition.Good)
+            .HasSentinel(0);
 
         builder.Property(p => p.Status)
             .IsRequired()
-            .HasDefaultValue(CopyStatus.Available);
+            .HasDefaultValue(CopyStatus.Available)
+            .HasSentinel(0);
         
         builder.Property(p => p.ShelfLocation)
             .HasMaxLength(ShelfLocationMaxLength);

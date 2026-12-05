@@ -23,8 +23,9 @@ public class LoanConfiguration: IEntityTypeConfiguration<Loan>
 
         builder.Property(p => p.Status)
             .IsRequired()
-            .HasDefaultValue(LoanStatus.Active);
-
+            .HasDefaultValue(LoanStatus.Active)
+            .HasSentinel(0);
+        
         builder.Property(p => p.Notes)
             .HasMaxLength(NotesMaxLength);
         
