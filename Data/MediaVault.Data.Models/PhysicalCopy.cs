@@ -1,10 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using MediaVault.Common.Enums;
+using MediaVault.Data.Models.Contracts;
 
 namespace MediaVault.Data.Models;
 
 [Comment("Individual physical copy of a catalog media item tracked in inventory")]
-public class PhysicalCopy
+public class PhysicalCopy: IDeletableEntity
 {
     [Comment("Physical copy ID")]
     public Guid Id { get; set; } =  Guid.NewGuid();

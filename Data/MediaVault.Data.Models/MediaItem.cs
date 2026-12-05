@@ -1,9 +1,10 @@
+using MediaVault.Data.Models.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace MediaVault.Data.Models;
 
 [Comment("Base abstract entity for catalog media items using Table-Per-Hierarchy (TPH)")]
-public abstract class MediaItem
+public abstract class MediaItem: IDeletableEntity
 {
     [Comment("Media ID")]
     public Guid Id { get; set; } = Guid.NewGuid();
