@@ -1,5 +1,8 @@
+using MediaVault.Data.Repository;
+using MediaVault.Data.Repository.Contracts;
 using MediaVault.Data;
 using MediaVault.Data.Models;
+using MediaVault.Data.Seeding;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,7 +10,7 @@ namespace MediaVault.Web;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
 
@@ -17,12 +20,21 @@ public class Program
             options.UseSqlServer(connectionString));
         builder.Services.AddDatabaseDeveloperPageExceptionFilter();
         
+        builder.Services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
+        
         builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<ApplicationDbContext>();
         builder.Services.AddControllersWithViews();
 
         var app = builder.Build();
+        
+        using (var serviceScope = app.Services.CreateScope())
+        {
+            var dbContext = serviceScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            await dbContext.Database.MigrateAsync(); // applies pending migrations cleanly on fresh DB
+            await new ApplicationDbContextSeeder().SeedAsync(dbContext, serviceScope.ServiceProvider);
+        }
 
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
@@ -49,6 +61,6 @@ public class Program
         app.MapRazorPages()
            .WithStaticAssets();
 
-        app.Run();
+        await app.RunAsync();
     }
 }
