@@ -3,6 +3,8 @@ using MediaVault.Data.Repository.Contracts;
 using MediaVault.Data;
 using MediaVault.Data.Models;
 using MediaVault.Data.Seeding;
+using MediaVault.Services.Data;
+using MediaVault.Services.Data.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,6 +23,7 @@ public class Program
         builder.Services.AddDatabaseDeveloperPageExceptionFilter();
         
         builder.Services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
+        builder.Services.AddScoped<IMediaService, MediaService>();
         
         builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
             .AddRoles<IdentityRole>()
