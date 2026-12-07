@@ -58,5 +58,11 @@ public static class EntityValidationConstants
     {
         public const int NotesMaxLength = 500;
         public const int DefaultLoanDurationDays = 14;
+        public const int MaxActiveLoansPerUser = 5;
+    }
+
+    public static class WaitlistEntry
+    {
+        public const int HoldWindowHours = 48;
     }
 }

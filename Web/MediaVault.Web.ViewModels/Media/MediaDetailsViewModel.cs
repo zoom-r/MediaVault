@@ -44,6 +44,9 @@ public class MediaDetailsViewModel
     public int AvailableCopies { get; set; }
 
     public bool IsAvailable => this.AvailableCopies > 0;
+    
+    public bool UserHasActiveLoan { get; set; }
+    public bool UserIsOnWaitlist { get; set; }
 
     public int WaitlistCount { get; set; }
 
