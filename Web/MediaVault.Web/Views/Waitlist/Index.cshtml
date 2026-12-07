@@ -1,0 +1,216 @@
+@model IEnumerable<UserWaitlistEntryViewModel>
+
+@{
+    ViewData["Title"] = "My Waitlist";
+    var entries = Model.ToList();
+    var activeEntries = entries.Where(e => e.CanLeave).ToList();
+    var pastEntries = entries.Where(e => !e.CanLeave).ToList();
+    var placeholderUrl = Url.Content("~/images/cover-placeholder.svg");
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+        <h1 class="h2 fw-bold mb-1">
+            <i class="bi bi-clock-history me-2 text-warning"></i>My Waitlist
+        </h1>
+        <p class="text-muted mb-0">
+            Track your FIFO queue positions and claim held copies within their 48-hour pickup window.
+        </p>
+    </div>
+    <a asp-controller="Media" asp-action="Index" class="btn btn-outline-primary">
+        <i class="bi bi-collection me-1"></i>Browse Catalog
+    </a>
+</div>
+
+@if (!entries.Any())
+{
+    <div class="card border-0 shadow-sm text-center py-5 my-4">
+        <div class="card-body">
+            <i class="bi bi-hourglass fs-1 text-muted d-block mb-3"></i>
+            <h4 class="fw-semibold">Your waitlist is empty</h4>
+            <p class="text-muted mb-3">When a title has no available copies, you can join its waitlist queue from the details page.</p>
+            <a asp-controller="Media" asp-action="Index" class="btn btn-primary">
+                <i class="bi bi-collection me-1"></i>Browse Catalog
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 fw-bold mb-0">Active Queue &amp; Holds</h2>
+            <span class="badge bg-warning text-dark">@activeEntries.Count active</span>
+        </div>
+
+        @if (!activeEntries.Any())
+        {
+            <div class="alert alert-light border text-muted">
+                You have no active waitlist requests right now.
+            </div>
+        }
+        else
+        {
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Title</th>
+                                <th>Requested</th>
+                                <th>Queue / Hold Window</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var entry in activeEntries)
+                            {
+                                var coverSrc = string.IsNullOrWhiteSpace(entry.CoverImageUrl)
+                                    ? placeholderUrl
+                                    : entry.CoverImageUrl;
+
+                                var statusBadge = entry.Status == WaitlistStatus.Notified
+                                    ? "bg-success"
+                                    : "bg-warning text-dark";
+
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img src="@coverSrc"
+                                                 onerror="this.onerror=null;this.src='@placeholderUrl';"
+                                                 alt="@entry.Title"
+                                                 class="rounded"
+                                                 style="width: 48px; height: 64px; object-fit: cover;" />
+                                            <div>
+                                                <a asp-controller="Media"
+                                                   asp-action="Details"
+                                                   asp-route-id="@entry.MediaItemId"
+                                                   class="fw-semibold text-decoration-none">
+                                                    @entry.Title
+                                                </a>
+                                                <div class="small text-muted">
+                                                    @entry.Creator &bull; <span class="badge bg-light text-dark border">@entry.MediaType</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="small">@entry.RequestedAt.ToString("yyyy-MM-dd HH:mm") UTC</td>
+                                    <td>
+                                        @if (entry.Status == WaitlistStatus.Notified)
+                                        {
+                                            <div class="fw-semibold text-success">
+                                                <i class="bi bi-bell-fill me-1"></i>Hold Ready!
+                                            </div>
+                                            @if (entry.ExpiresAt.HasValue)
+                                            {
+                                                <div class="small text-muted">
+                                                    Claim by @entry.ExpiresAt.Value.ToString("yyyy-MM-dd HH:mm") UTC
+                                                </div>
+                                            }
+                                        }
+                                        else if (entry.QueuePosition.HasValue)
+                                        {
+                                            <span class="badge bg-light text-dark border fs-6">#@entry.QueuePosition in line</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+                                    <td><span class="badge @statusBadge">@entry.Status</span></td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-2">
+                                            @if (entry.CanClaim)
+                                            {
+                                                <form asp-controller="Waitlist" asp-action="Claim" method="post" class="d-inline">
+                                                    <input type="hidden" name="waitlistEntryId" value="@entry.WaitlistEntryId" />
+                                                    <button type="submit" class="btn btn-success btn-sm">
+                                                        <i class="bi bi-check2-circle me-1"></i>Claim Copy
+                                                    </button>
+                                                </form>
+                                            }
+                                            @if (entry.CanLeave)
+                                            {
+                                                <form asp-controller="Waitlist" asp-action="Leave" method="post" class="d-inline">
+                                                    <input type="hidden" name="waitlistEntryId" value="@entry.WaitlistEntryId" />
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                        <i class="bi bi-x-circle me-1"></i>Leave Queue
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </section>
+
+    @if (pastEntries.Any())
+    {
+        <section>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h4 fw-bold mb-0">Waitlist History</h2>
+                <span class="text-muted small">@pastEntries.Count @(pastEntries.Count == 1 ? "entry" : "entries")</span>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Title</th>
+                                <th>Requested</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var entry in pastEntries)
+                            {
+                                var coverSrc = string.IsNullOrWhiteSpace(entry.CoverImageUrl)
+                                    ? placeholderUrl
+                                    : entry.CoverImageUrl;
+
+                                var statusBadge = entry.Status switch
+                                {
+                                    WaitlistStatus.Fulfilled => "bg-primary",
+                                    WaitlistStatus.Expired => "bg-danger",
+                                    _ => "bg-secondary",
+                                };
+
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img src="@coverSrc"
+                                                 onerror="this.onerror=null;this.src='@placeholderUrl';"
+                                                 alt="@entry.Title"
+                                                 class="rounded"
+                                                 style="width: 40px; height: 54px; object-fit: cover;" />
+                                            <div>
+                                                <a asp-controller="Media"
+                                                   asp-action="Details"
+                                                   asp-route-id="@entry.MediaItemId"
+                                                   class="fw-semibold text-decoration-none">
+                                                    @entry.Title
+                                                </a>
+                                                <div class="small text-muted">
+                                                    @entry.Creator &bull; <span class="badge bg-light text-dark border">@entry.MediaType</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="small">@entry.RequestedAt.ToString("yyyy-MM-dd HH:mm") UTC</td>
+                                    <td><span class="badge @statusBadge">@entry.Status</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    }
+}

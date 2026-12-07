@@ -155,21 +155,48 @@
             </div>
         </div>
 
-        <div class="d-flex flex-wrap gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
             <a asp-controller="Media" asp-action="Index" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left me-1"></i>Back to Catalog
             </a>
-            @if (Model.IsAvailable)
+            @if (!(User.Identity?.IsAuthenticated ?? false))
             {
-                <button type="button" class="btn btn-primary" disabled title="Loans and reservations will be enabled in Stage 4">
-                    <i class="bi bi-bookmark-check me-1"></i>Reserve Copy (Coming in Stage 4)
-                </button>
+                <a asp-area="Identity"
+                   asp-page="/Account/Login"
+                   asp-route-returnUrl="@Url.Action("Details", "Media", new { id = Model.Id })"
+                   class="btn btn-primary">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>Sign in to Borrow or Join Waitlist
+                </a>
+            }
+            else if (Model.UserHasActiveLoan)
+            {
+                <a asp-controller="Loan" asp-action="Index" class="btn btn-success">
+                    <i class="bi bi-journal-check me-1"></i>Active Loan — View in My Loans
+                </a>
+            }
+            else if (Model.UserIsOnWaitlist)
+            {
+                <a asp-controller="Waitlist" asp-action="Index" class="btn btn-warning">
+                    <i class="bi bi-clock-history me-1"></i>On Waitlist — View in My Waitlist
+                </a>
+            }
+            else if (Model.IsAvailable)
+            {
+                <form asp-controller="Loan" asp-action="Reserve" method="post" class="d-inline">
+                    <input type="hidden" name="mediaItemId" value="@Model.Id" />
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-bookmark-check me-1"></i>Borrow / Reserve Copy
+                    </button>
+                </form>
             }
             else
             {
-                <button type="button" class="btn btn-warning" disabled title="Waitlist queue will be enabled in Stage 4">
-                    <i class="bi bi-clock-history me-1"></i>Join Waitlist (Coming in Stage 4)
-                </button>
+                <form asp-controller="Waitlist" asp-action="Join" method="post" class="d-inline">
+                    <input type="hidden" name="mediaItemId" value="@Model.Id" />
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-clock-history me-1"></i>Join Waitlist
+                    </button>
+                </form>
             }
         </div>
     </div>

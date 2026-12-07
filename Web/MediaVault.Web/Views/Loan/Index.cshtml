@@ -1,0 +1,194 @@
+@model IEnumerable<UserLoanViewModel>
+
+@{
+    ViewData["Title"] = "My Loans";
+    var loans = Model.ToList();
+    var activeLoans = loans.Where(l => l.CanReturn).ToList();
+    var historyLoans = loans.Where(l => !l.CanReturn).ToList();
+    var placeholderUrl = Url.Content("~/images/cover-placeholder.svg");
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+        <h1 class="h2 fw-bold mb-1">
+            <i class="bi bi-journal-check me-2 text-primary"></i>My Loans
+        </h1>
+        <p class="text-muted mb-0">
+            Track your active physical media checkouts, due dates, and borrowing history.
+        </p>
+    </div>
+    <a asp-controller="Media" asp-action="Index" class="btn btn-outline-primary">
+        <i class="bi bi-collection me-1"></i>Browse Catalog
+    </a>
+</div>
+
+@if (!loans.Any())
+{
+    <div class="card border-0 shadow-sm text-center py-5 my-4">
+        <div class="card-body">
+            <i class="bi bi-journal-x fs-1 text-muted d-block mb-3"></i>
+            <h4 class="fw-semibold">You have no loans yet</h4>
+            <p class="text-muted mb-3">Explore the vault and reserve an available book, album, or film.</p>
+            <a asp-controller="Media" asp-action="Index" class="btn btn-primary">
+                <i class="bi bi-collection me-1"></i>Browse Catalog
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 fw-bold mb-0">Active &amp; Overdue Loans</h2>
+            <span class="badge bg-primary">@activeLoans.Count active</span>
+        </div>
+
+        @if (!activeLoans.Any())
+        {
+            <div class="alert alert-light border text-muted">
+                You have no active loans right now.
+            </div>
+        }
+        else
+        {
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Title</th>
+                                <th>Inventory #</th>
+                                <th>Checked Out</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var loan in activeLoans)
+                            {
+                                var coverSrc = string.IsNullOrWhiteSpace(loan.CoverImageUrl)
+                                    ? placeholderUrl
+                                    : loan.CoverImageUrl;
+
+                                var statusBadge = loan.IsOverdue
+                                    ? "bg-danger"
+                                    : loan.Status == LoanStatus.Reserved
+                                        ? "bg-info text-dark"
+                                        : "bg-success";
+
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img src="@coverSrc"
+                                                 onerror="this.onerror=null;this.src='@placeholderUrl';"
+                                                 alt="@loan.Title"
+                                                 class="rounded"
+                                                 style="width: 48px; height: 64px; object-fit: cover;" />
+                                            <div>
+                                                <a asp-controller="Media"
+                                                   asp-action="Details"
+                                                   asp-route-id="@loan.MediaItemId"
+                                                   class="fw-semibold text-decoration-none">
+                                                    @loan.Title
+                                                </a>
+                                                <div class="small text-muted">
+                                                    @loan.Creator &bull; <span class="badge bg-light text-dark border">@loan.MediaType</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><code>@loan.InventoryNumber</code></td>
+                                    <td class="small">@loan.LoanDate.ToString("yyyy-MM-dd")</td>
+                                    <td class="small @(loan.IsOverdue ? "text-danger fw-bold" : "")">
+                                        @loan.DueDate.ToString("yyyy-MM-dd")
+                                        @if (loan.IsOverdue)
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger-emphasis ms-1">Overdue</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge @statusBadge">@(loan.IsOverdue ? "Overdue" : loan.Status.ToString())</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <form asp-controller="Loan" asp-action="Return" method="post" class="d-inline">
+                                            <input type="hidden" name="loanId" value="@loan.LoanId" />
+                                            <button type="submit" class="btn btn-outline-success btn-sm">
+                                                <i class="bi bi-box-arrow-in-left me-1"></i>Return
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </section>
+
+    @if (historyLoans.Any())
+    {
+        <section>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h4 fw-bold mb-0">Loan History</h2>
+                <span class="text-muted small">@historyLoans.Count @(historyLoans.Count == 1 ? "record" : "records")</span>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Title</th>
+                                <th>Inventory #</th>
+                                <th>Checked Out</th>
+                                <th>Returned</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var loan in historyLoans)
+                            {
+                                var coverSrc = string.IsNullOrWhiteSpace(loan.CoverImageUrl)
+                                    ? placeholderUrl
+                                    : loan.CoverImageUrl;
+
+                                var statusBadge = loan.Status == LoanStatus.Returned
+                                    ? "bg-secondary"
+                                    : "bg-dark";
+
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img src="@coverSrc"
+                                                 onerror="this.onerror=null;this.src='@placeholderUrl';"
+                                                 alt="@loan.Title"
+                                                 class="rounded"
+                                                 style="width: 40px; height: 54px; object-fit: cover;" />
+                                            <div>
+                                                <a asp-controller="Media"
+                                                   asp-action="Details"
+                                                   asp-route-id="@loan.MediaItemId"
+                                                   class="fw-semibold text-decoration-none">
+                                                    @loan.Title
+                                                </a>
+                                                <div class="small text-muted">
+                                                    @loan.Creator &bull; <span class="badge bg-light text-dark border">@loan.MediaType</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><code>@loan.InventoryNumber</code></td>
+                                    <td class="small">@loan.LoanDate.ToString("yyyy-MM-dd")</td>
+                                    <td class="small">@(loan.ReturnDate.HasValue ? loan.ReturnDate.Value.ToString("yyyy-MM-dd") : "—")</td>
+                                    <td><span class="badge @statusBadge">@loan.Status</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    }
+}
