@@ -9,10 +9,17 @@ namespace MediaVault.Web.Controllers;
 public class MediaController : BaseController
 {
     private readonly IMediaService mediaService;
+    private readonly ILoanService loanService;
+    private readonly IWaitlistService waitlistService;
 
-    public MediaController(IMediaService mediaService)
+    public MediaController(
+        IMediaService mediaService,
+        ILoanService loanService,
+        IWaitlistService waitlistService)
     {
         this.mediaService = mediaService;
+        this.loanService = loanService;
+        this.waitlistService = waitlistService;
     }
 
     [HttpGet]
@@ -34,6 +41,12 @@ public class MediaController : BaseController
         if (model == null)
         {
             return this.NotFound();
+        }
+
+        if (this.IsUserAuthenticated() && this.GetUserId() is string userId)
+        {
+            model.UserHasActiveLoan = await this.loanService.HasActiveLoanForMediaAsync(id, userId);
+            model.UserIsOnWaitlist = await this.waitlistService.IsUserOnWaitlistAsync(id, userId);
         }
 
         return this.View(model);
