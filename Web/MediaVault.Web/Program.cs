@@ -24,6 +24,7 @@ public class Program
         
         builder.Services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
         builder.Services.AddScoped<IMediaService, MediaService>();
+        builder.Services.AddScoped<ILoanService, LoanService>();
         
         builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
             .AddRoles<IdentityRole>()
