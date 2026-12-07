@@ -1,0 +1,53 @@
+@model MediaCatalogQueryViewModel
+
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Catalog pagination" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                <a class="page-link"
+                   asp-controller="Media"
+                   asp-action="Index"
+                   asp-route-currentPage="@(Model.CurrentPage - 1)"
+                   asp-route-searchTerm="@Model.SearchTerm"
+                   asp-route-category="@Model.Category"
+                   asp-route-genre="@Model.Genre"
+                   asp-route-onlyAvailable="@Model.OnlyAvailable"
+                   asp-route-sortBy="@Model.SortBy">
+                    Previous
+                </a>
+            </li>
+
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                    <a class="page-link"
+                       asp-controller="Media"
+                       asp-action="Index"
+                       asp-route-currentPage="@i"
+                       asp-route-searchTerm="@Model.SearchTerm"
+                       asp-route-category="@Model.Category"
+                       asp-route-genre="@Model.Genre"
+                       asp-route-onlyAvailable="@Model.OnlyAvailable"
+                       asp-route-sortBy="@Model.SortBy">
+                        @i
+                    </a>
+                </li>
+            }
+
+            <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                <a class="page-link"
+                   asp-controller="Media"
+                   asp-action="Index"
+                   asp-route-currentPage="@(Model.CurrentPage + 1)"
+                   asp-route-searchTerm="@Model.SearchTerm"
+                   asp-route-category="@Model.Category"
+                   asp-route-genre="@Model.Genre"
+                   asp-route-onlyAvailable="@Model.OnlyAvailable"
+                   asp-route-sortBy="@Model.SortBy">
+                    Next
+                </a>
+            </li>
+        </ul>
+    </nav>
+}

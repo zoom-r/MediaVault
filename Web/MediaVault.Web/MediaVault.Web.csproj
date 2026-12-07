@@ -23,4 +23,8 @@
     <ProjectReference Include="..\..\Data\MediaVault.Data\MediaVault.Data.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="wwwroot\images\covers\" />
+  </ItemGroup>
+
 </Project>

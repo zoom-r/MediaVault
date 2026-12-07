@@ -1,0 +1,44 @@
+@model MediaCardViewModel
+
+@{
+    var badgeClass = Model.MediaType switch
+    {
+        "Print" => "bg-primary",
+        "Music" => "bg-success",
+        "Video" => "bg-danger",
+        _ => "bg-secondary",
+    };
+
+    var coverSrc = string.IsNullOrWhiteSpace(Model.CoverImageUrl)
+        ? Url.Content("~/images/cover-placeholder.svg")
+        : Model.CoverImageUrl;
+}
+
+<div class="col">
+    <div class="card h-100 shadow-sm media-card">
+        <div class="position-relative">
+            <img src="@coverSrc"
+                 onerror="this.onerror=null;this.src='@Url.Content("~/images/cover-placeholder.svg")';"
+                 class="card-img-top media-card-img"
+                 alt="@Model.Title" />
+            <span class="badge @badgeClass position-absolute top-0 start-0 m-2">@Model.MediaType</span>
+            <span class="badge @(Model.IsAvailable ? "bg-success" : "bg-warning text-dark") position-absolute top-0 end-0 m-2">
+                @(Model.IsAvailable ? $"{Model.AvailableCopies} Available" : "Waitlist Only")
+            </span>
+        </div>
+        <div class="card-body d-flex flex-column">
+            <h5 class="card-title text-truncate" title="@Model.Title">@Model.Title</h5>
+            <p class="card-text text-muted small mb-1">@Model.Creator &bull; @Model.ReleaseYear</p>
+            <p class="card-text small mb-3">
+                <span class="badge bg-light text-dark border">@Model.FormatLabel</span>
+                <span class="badge bg-light text-dark border">@Model.Genre</span>
+            </p>
+            <a asp-controller="Media"
+               asp-action="Details"
+               asp-route-id="@Model.Id"
+               class="btn btn-outline-primary btn-sm mt-auto">
+                View Details
+            </a>
+        </div>
+    </div>
+</div>
