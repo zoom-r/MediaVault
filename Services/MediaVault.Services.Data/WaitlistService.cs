@@ -68,9 +68,25 @@ public class WaitlistService : IWaitlistService
 
             return new UserWaitlistEntryViewModel
             {
-                QueuePosition = queuePosition
+                WaitlistEntryId = entry.Id,
+                MediaItemId = entry.MediaItemId,
+                Title = entry.MediaItem.Title,
+                Creator = entry.MediaItem.Creator,
+                MediaType = entry.MediaItem switch
+                {
+                    PrintMedia => "Print",
+                    MusicMedia => "Music",
+                    VideoMedia => "Video",
+                    _ => "Unknown"
+                },
+                CoverImageUrl = entry.MediaItem.CoverImageUrl,
+                RequestedAt = entry.RequestedAt,
+                Status = entry.Status,
+                QueuePosition = queuePosition,
+                NotifiedAt = entry.NotifiedAt,
+                ExpiresAt = entry.ExpiresAt
             };
-        });
+        }).ToList();
     }
 
     public async Task<ServiceResult> JoinWaitlistAsync(Guid mediaItemId, string userId)
@@ -161,9 +177,11 @@ public class WaitlistService : IWaitlistService
         {
             var reservedCopy = await this.copyRepository
                 .GetAllAttached()
-                .FirstOrDefaultAsync(c =>
-                    c.MediaItemId == entry.MediaItemId &&
-                    c.Status == CopyStatus.Reserved);
+                .Where(c => !c.IsDeleted &&
+                            c.MediaItemId == entry.MediaItemId &&
+                            c.Status == CopyStatus.Reserved)
+                .OrderBy(c => c.InventoryNumber)
+                .FirstOrDefaultAsync();
 
             var nextWaiter = await this.waitlistRepository
                 .GetAllAttached()

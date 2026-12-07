@@ -35,20 +35,32 @@ public class LoanService : ILoanService
             .Where(l => l.UserId == userId)
             .Include(l => l.PhysicalCopy)
             .ThenInclude(pc => pc.MediaItem)
-            .OrderBy(l => l.Status == LoanStatus.Active || l.Status == LoanStatus.Overdue ? 0 : 1)
+            .OrderBy(l => l.Status == LoanStatus.Active ||
+                          l.Status == LoanStatus.Overdue ||
+                          l.Status == LoanStatus.Reserved ? 0 : 1)
             .ThenByDescending(l => l.LoanDate)
             .ToListAsync();
 
         return loans.Select(l => new UserLoanViewModel
         {
-            MediaType = l.PhysicalCopy?.MediaItem switch
+            LoanId = l.Id,
+            MediaItemId = l.PhysicalCopy.MediaItemId,
+            Title = l.PhysicalCopy.MediaItem.Title,
+            Creator = l.PhysicalCopy.MediaItem.Creator,
+            MediaType = l.PhysicalCopy.MediaItem switch
             {
                 PrintMedia => "Print",
                 MusicMedia => "Music",
                 VideoMedia => "Video",
                 _ => "Unknown"
-            }
-        });
+            },
+            CoverImageUrl = l.PhysicalCopy.MediaItem.CoverImageUrl,
+            InventoryNumber = l.PhysicalCopy.InventoryNumber,
+            LoanDate = l.LoanDate,
+            DueDate = l.DueDate,
+            ReturnDate = l.ReturnDate,
+            Status = l.Status
+        }).ToList();
     }
 
 
