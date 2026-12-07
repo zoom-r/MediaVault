@@ -26,6 +26,9 @@ public class Program
         builder.Services.AddScoped<IMediaService, MediaService>();
         builder.Services.AddScoped<ILoanService, LoanService>();
         builder.Services.AddScoped<IWaitlistService, WaitlistService>();
+        builder.Services.AddScoped<IAdminMediaService, AdminMediaService>();
+        builder.Services.AddScoped<IAdminCopyService, AdminCopyService>();
+        builder.Services.AddScoped<IUserManagementService, UserManagementService>();
         
         builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
             .AddRoles<IdentityRole>()
