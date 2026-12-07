@@ -1,14 +1,25 @@
 using System.Diagnostics;
+using MediaVault.Services.Data.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using MediaVault.Web.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MediaVault.Web.Controllers;
 
-public class HomeController : Controller
+[AllowAnonymous]
+public class HomeController : BaseController
 {
-    public IActionResult Index()
+    private readonly IMediaService mediaService;
+
+    public HomeController(IMediaService mediaService)
     {
-        return View();
+        this.mediaService = mediaService;
+    }
+    
+    public async Task<IActionResult> Index()
+    {
+        var model = await this.mediaService.GetHomeSummaryAsync();
+        return this.View(model);
     }
 
     public IActionResult Privacy()
