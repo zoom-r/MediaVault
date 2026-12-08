@@ -8,3 +8,4 @@ obj/
 *.user
 appsettings.Development.json
 /Library
+TestResults/
