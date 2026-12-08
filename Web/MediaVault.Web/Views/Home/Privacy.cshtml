@@ -1,6 +1,33 @@
 ﻿@{
     ViewData["Title"] = "Privacy Policy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="row justify-content-center py-4">
+    <div class="col-lg-9">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="h2 mb-3">MediaVault Privacy Policy</h1>
+                <p class="text-muted mb-4">
+                    MediaVault collects only the information necessary to operate physical media lending, waitlist queues,
+                    and member account authentication.
+                </p>
+
+                <h2 class="h5 mt-4 mb-2">Information We Collect</h2>
+                <ul class="text-muted mb-4">
+                    <li><strong>Account Details:</strong> First name, last name, email address, and securely hashed authentication credentials managed by ASP.NET Core Identity.</li>
+                    <li><strong>Circulation Records:</strong> Active loans, due dates, return history, and FIFO waitlist queue timestamps associated with your account.</li>
+                </ul>
+
+                <h2 class="h5 mt-4 mb-2">How Your Data Is Used &amp; Protected</h2>
+                <ul class="text-muted mb-4">
+                    <li>Your borrowing and waitlist records are accessible only to you and authorized library administrators.</li>
+                    <li>All form submissions are protected against cross-site request forgery (CSRF), and user-supplied content is HTML-encoded to prevent cross-site scripting (XSS).</li>
+                </ul>
+
+                <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

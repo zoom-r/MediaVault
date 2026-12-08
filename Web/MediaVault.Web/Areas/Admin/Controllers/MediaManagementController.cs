@@ -47,6 +47,7 @@ public class MediaManagementController : BaseAdminController
 
         if (!this.ModelState.IsValid)
         {
+            this.SetReuploadNoticeIfNeeded(coverImage);
             return this.View(model);
         }
 
@@ -119,6 +120,7 @@ public class MediaManagementController : BaseAdminController
 
         if (!this.ModelState.IsValid)
         {
+            this.SetReuploadNoticeIfNeeded(coverImage);
             return this.View(model);
         }
 
@@ -194,6 +196,15 @@ public class MediaManagementController : BaseAdminController
         if (error != null)
         {
             this.ModelState.AddModelError("coverImage", error);
+        }
+    }
+
+    private void SetReuploadNoticeIfNeeded(IFormFile? coverImage)
+    {
+        if (coverImage != null && !this.ModelState.ContainsKey("coverImage"))
+        {
+            this.ViewData["CoverReuploadNotice"] =
+                $"\"{coverImage.FileName}\" was cleared by your browser because another field failed validation. Please re-select the cover image before saving.";
         }
     }
 }

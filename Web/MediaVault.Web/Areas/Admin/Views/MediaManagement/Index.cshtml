@@ -122,7 +122,8 @@ else
                                 else
                                 {
                                     <form asp-area="Admin" asp-controller="MediaManagement" asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
-                                          onsubmit="return confirm('Archive @item.Title from the public catalog?');">
+                                          data-confirm="Archive @item.Title from the public catalog?"
+                                          onsubmit="return confirm(this.dataset.confirm);">
                                         <button type="submit" class="btn btn-sm btn-outline-danger">Archive</button>
                                     </form>
                                 }

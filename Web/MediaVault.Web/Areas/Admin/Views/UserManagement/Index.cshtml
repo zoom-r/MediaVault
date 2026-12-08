@@ -55,7 +55,8 @@
                             else if (user.IsAdministrator)
                             {
                                 <form asp-area="Admin" asp-controller="UserManagement" asp-action="Demote" method="post" class="d-inline"
-                                      onsubmit="return confirm('Remove Administrator role from @user.Email?');">
+                                      data-confirm="Remove Administrator role from @user.Email?"
+                                      onsubmit="return confirm(this.dataset.confirm);">
                                     <input type="hidden" name="userId" value="@user.Id" />
                                     <button type="submit" class="btn btn-sm btn-outline-danger">
                                         Demote to User
@@ -65,7 +66,8 @@
                             else
                             {
                                 <form asp-area="Admin" asp-controller="UserManagement" asp-action="Promote" method="post" class="d-inline"
-                                      onsubmit="return confirm('Promote @user.Email to Administrator?');">
+                                      data-confirm="Promote @user.Email to Administrator?"
+                                      onsubmit="return confirm(this.dataset.confirm);">
                                     <input type="hidden" name="userId" value="@user.Id" />
                                     <button type="submit" class="btn btn-sm btn-outline-primary">
                                         Promote to Admin

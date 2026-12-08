@@ -191,10 +191,21 @@
             }
 
             const droppedFile = files[0];
-            const dataTransfer = new DataTransfer();
-            dataTransfer.items.add(droppedFile);
-            fileInput.files = dataTransfer.files;
-            handleFileSelection(droppedFile);
+            try {
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(droppedFile);
+                fileInput.files = dataTransfer.files;
+            } catch {
+                fileInput.files = files;
+            }
+
+            if (!fileInput.files || fileInput.files.length === 0) {
+                setClientError("Drag-and-drop is not supported in this browser; please click to browse for your cover image.");
+                restoreExistingOrEmptyPreview();
+                return;
+            }
+
+            handleFileSelection(fileInput.files[0]);
         });
 
         fileInput.addEventListener("change", () => {
