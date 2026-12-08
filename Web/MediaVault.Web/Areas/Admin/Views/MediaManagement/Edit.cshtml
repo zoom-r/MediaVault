@@ -1,0 +1,35 @@
+@model MediaFormInputModel
+@{
+    ViewData["Title"] = "Edit Media";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 mb-1">Edit Media</h1>
+        <p class="text-muted mb-0">Update catalog details and subtype metadata.</p>
+    </div>
+    <a asp-area="Admin" asp-controller="MediaManagement" asp-action="Index" class="btn btn-outline-secondary">
+        Back to Media
+    </a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        <form asp-area="Admin" asp-controller="MediaManagement" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <input asp-for="Id" type="hidden" />
+            <partial name="_MediaFormFieldsPartial" model="Model" />
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <a asp-area="Admin" asp-controller="MediaManagement" asp-action="Index" class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <partial name="_MediaFormScriptsPartial" />
+}

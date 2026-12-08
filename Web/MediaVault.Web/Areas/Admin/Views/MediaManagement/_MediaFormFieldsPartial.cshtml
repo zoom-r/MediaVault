@@ -1,0 +1,169 @@
+@model MediaFormInputModel
+@{
+    bool isEdit = Model.Id.HasValue;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="MediaType" class="form-label fw-semibold"></label>
+        @if (isEdit)
+        {
+            <input type="text" class="form-control" value="@Model.MediaType" disabled />
+            <input asp-for="MediaType" type="hidden" id="mediaTypeSelect" />
+        }
+        else
+        {
+            <select asp-for="MediaType" id="mediaTypeSelect" class="form-select">
+                <option value="@EntityValidationConstants.MediaItem.PrintDiscriminatorValue">Print</option>
+                <option value="@EntityValidationConstants.MediaItem.MusicDiscriminatorValue">Music</option>
+                <option value="@EntityValidationConstants.MediaItem.VideoDiscriminatorValue">Video</option>
+            </select>
+        }
+        <span asp-validation-for="MediaType" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-8">
+        <label asp-for="Title" class="form-label fw-semibold"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-5">
+        <label asp-for="Creator" class="form-label fw-semibold"></label>
+        <input asp-for="Creator" class="form-control" />
+        <span asp-validation-for="Creator" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Genre" class="form-label fw-semibold"></label>
+        <input asp-for="Genre" class="form-control" />
+        <span asp-validation-for="Genre" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="ReleaseYear" class="form-label fw-semibold"></label>
+        <input asp-for="ReleaseYear" class="form-control" />
+        <span asp-validation-for="ReleaseYear" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="CoverImageUrl" class="form-label fw-semibold"></label>
+        <input asp-for="CoverImageUrl" class="form-control" placeholder="/images/covers/example.jpg or https://..." />
+        <span asp-validation-for="CoverImageUrl" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Description" class="form-label fw-semibold"></label>
+        <textarea asp-for="Description" rows="3" class="form-control"></textarea>
+        <span asp-validation-for="Description" class="text-danger small"></span>
+    </div>
+</div>
+
+<hr class="my-4" />
+
+<fieldset id="print-fields" class="subtype-section">
+    <legend class="h6 text-primary mb-3">Print Metadata</legend>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="PrintFormat" class="form-label fw-semibold"></label>
+            <select asp-for="PrintFormat" asp-items="Html.GetEnumSelectList<PrintFormat>()" class="form-select">
+                <option value="">-- Select Format --</option>
+            </select>
+            <span asp-validation-for="PrintFormat" class="text-danger small"></span>
+        </div>
+        <div class="col-md-5">
+            <label asp-for="Publisher" class="form-label fw-semibold"></label>
+            <input asp-for="Publisher" class="form-control" />
+            <span asp-validation-for="Publisher" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="PageCount" class="form-label fw-semibold"></label>
+            <input asp-for="PageCount" class="form-control" />
+            <span asp-validation-for="PageCount" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ISBN" class="form-label fw-semibold"></label>
+            <input asp-for="ISBN" class="form-control" />
+            <span asp-validation-for="ISBN" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Edition" class="form-label fw-semibold"></label>
+            <input asp-for="Edition" class="form-control" />
+            <span asp-validation-for="Edition" class="text-danger small"></span>
+        </div>
+    </div>
+</fieldset>
+
+<fieldset id="music-fields" class="subtype-section d-none">
+    <legend class="h6 text-primary mb-3">Music Metadata</legend>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="MusicFormat" class="form-label fw-semibold"></label>
+            <select asp-for="MusicFormat" asp-items="Html.GetEnumSelectList<MusicFormat>()" class="form-select">
+                <option value="">-- Select Format --</option>
+            </select>
+            <span asp-validation-for="MusicFormat" class="text-danger small"></span>
+        </div>
+        <div class="col-md-5">
+            <label asp-for="RecordLabel" class="form-label fw-semibold"></label>
+            <input asp-for="RecordLabel" class="form-control" />
+            <span asp-validation-for="RecordLabel" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="CatalogNumber" class="form-label fw-semibold"></label>
+            <input asp-for="CatalogNumber" class="form-control" />
+            <span asp-validation-for="CatalogNumber" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="TrackCount" class="form-label fw-semibold"></label>
+            <input asp-for="TrackCount" class="form-control" />
+            <span asp-validation-for="TrackCount" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="DurationMinutes" class="form-label fw-semibold"></label>
+            <input asp-for="DurationMinutes" class="form-control" />
+            <span asp-validation-for="DurationMinutes" class="text-danger small"></span>
+        </div>
+    </div>
+</fieldset>
+
+<fieldset id="video-fields" class="subtype-section d-none">
+    <legend class="h6 text-primary mb-3">Video Metadata</legend>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="VideoFormat" class="form-label fw-semibold"></label>
+            <select asp-for="VideoFormat" asp-items="Html.GetEnumSelectList<VideoFormat>()" class="form-select">
+                <option value="">-- Select Format --</option>
+            </select>
+            <span asp-validation-for="VideoFormat" class="text-danger small"></span>
+        </div>
+        <div class="col-md-5">
+            <label asp-for="Studio" class="form-label fw-semibold"></label>
+            <input asp-for="Studio" class="form-control" />
+            <span asp-validation-for="Studio" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="RuntimeMinutes" class="form-label fw-semibold"></label>
+            <input asp-for="RuntimeMinutes" class="form-control" />
+            <span asp-validation-for="RuntimeMinutes" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <div class="form-check mb-2">
+                <input asp-for="IsSeries" class="form-check-input" />
+                <label asp-for="IsSeries" class="form-check-label fw-semibold"></label>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="SeasonNumber" class="form-label fw-semibold"></label>
+            <input asp-for="SeasonNumber" class="form-control" />
+            <span asp-validation-for="SeasonNumber" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="RegionCode" class="form-label fw-semibold"></label>
+            <input asp-for="RegionCode" class="form-control" />
+            <span asp-validation-for="RegionCode" class="text-danger small"></span>
+        </div>
+    </div>
+</fieldset>

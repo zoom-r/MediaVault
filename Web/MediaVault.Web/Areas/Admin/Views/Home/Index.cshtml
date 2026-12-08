@@ -1,0 +1,125 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Admin Dashboard</h1>
+        <p class="text-muted mb-0">Catalog overview, inventory health, and role management.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-area="Admin" asp-controller="MediaManagement" asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Add New Media
+        </a>
+        <a asp-area="Admin" asp-controller="CopyManagement" asp-action="Create" class="btn btn-outline-primary">
+            <i class="bi bi-upc-scan me-1"></i>Add Physical Copy
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-muted small text-uppercase fw-semibold">Media Titles</span>
+                        <div class="display-6 fw-bold mt-1">@Model.ActiveMediaItems</div>
+                        <small class="text-muted">@Model.TotalMediaItems total (incl. archived)</small>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary p-2"><i class="bi bi-collection fs-5"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-muted small text-uppercase fw-semibold">Physical Copies</span>
+                        <div class="display-6 fw-bold mt-1">@Model.AvailableCopies <span class="fs-5 text-muted fw-normal">/ @Model.TotalPhysicalCopies</span></div>
+                        <small class="text-muted">Available right now</small>
+                    </div>
+                    <span class="badge bg-success-subtle text-success p-2"><i class="bi bi-box-seam fs-5"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-muted small text-uppercase fw-semibold">Active Loans</span>
+                        <div class="display-6 fw-bold mt-1">@Model.ActiveLoansCount</div>
+                        <small class="text-muted">@Model.ActiveWaitlistCount active waitlist entries</small>
+                    </div>
+                    <span class="badge bg-warning-subtle text-warning-emphasis p-2"><i class="bi bi-journal-check fs-5"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="text-muted small text-uppercase fw-semibold">Registered Users</span>
+                        <div class="display-6 fw-bold mt-1">@Model.TotalUsersCount</div>
+                        <small class="text-muted">Members &amp; administrators</small>
+                    </div>
+                    <span class="badge bg-info-subtle text-info-emphasis p-2"><i class="bi bi-people fs-5"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body d-flex flex-column">
+                <h2 class="h5"><i class="bi bi-collection-play me-2 text-primary"></i>Media Catalog</h2>
+                <p class="text-muted small flex-grow-1">
+                    Create, edit, archive, or restore Print, Music, and Video items across the shared catalog.
+                </p>
+                <a asp-area="Admin" asp-controller="MediaManagement" asp-action="Index" class="btn btn-outline-primary">
+                    Manage Media
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body d-flex flex-column">
+                <h2 class="h5"><i class="bi bi-upc me-2 text-success"></i>Physical Inventory</h2>
+                <p class="text-muted small flex-grow-1">
+                    Track individual physical copies, inventory barcodes, shelf locations, and item condition.
+                </p>
+                <a asp-area="Admin" asp-controller="CopyManagement" asp-action="Index" class="btn btn-outline-success">
+                    Manage Copies
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body d-flex flex-column">
+                <h2 class="h5"><i class="bi bi-person-gear me-2 text-danger"></i>Users &amp; Roles</h2>
+                <p class="text-muted small flex-grow-1">
+                    Inspect registered library members, active loan counts, and grant or revoke Administrator access.
+                </p>
+                <a asp-area="Admin" asp-controller="UserManagement" asp-action="Index" class="btn btn-outline-danger">
+                    Manage Users
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

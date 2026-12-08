@@ -1,0 +1,45 @@
+@model PhysicalCopyInputModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="row g-3">
+    <div class="col-md-8">
+        <label asp-for="MediaItemId" class="form-label fw-semibold"></label>
+        <select asp-for="MediaItemId"
+                asp-items="@(new SelectList(Model.MediaOptions, nameof(MediaSelectOptionViewModel.Id), nameof(MediaSelectOptionViewModel.DisplayText)))"
+                class="form-select">
+            <option value="@Guid.Empty">-- Select Media Title --</option>
+        </select>
+        <span asp-validation-for="MediaItemId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="InventoryNumber" class="form-label fw-semibold"></label>
+        <input asp-for="InventoryNumber" class="form-control" placeholder="e.g. MV-PRT-010" />
+        <span asp-validation-for="InventoryNumber" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Condition" class="form-label fw-semibold"></label>
+        <select asp-for="Condition" asp-items="Html.GetEnumSelectList<ItemCondition>()" class="form-select"></select>
+        <span asp-validation-for="Condition" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Status" class="form-label fw-semibold"></label>
+        <select asp-for="Status" asp-items="Html.GetEnumSelectList<CopyStatus>()" class="form-select"></select>
+        <span asp-validation-for="Status" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="ShelfLocation" class="form-label fw-semibold"></label>
+        <input asp-for="ShelfLocation" class="form-control" placeholder="e.g. Rack A-3" />
+        <span asp-validation-for="ShelfLocation" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Notes" class="form-label fw-semibold"></label>
+        <textarea asp-for="Notes" rows="3" class="form-control"></textarea>
+        <span asp-validation-for="Notes" class="text-danger small"></span>
+    </div>
+</div>

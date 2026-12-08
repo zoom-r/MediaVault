@@ -1,0 +1,128 @@
+@model AdminCopyListViewModel
+@{
+    ViewData["Title"] = "Manage Physical Copies";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Manage Physical Copies</h1>
+        <p class="text-muted mb-0">Track inventory barcodes, physical condition, shelf locations, and circulation state.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Dashboard
+        </a>
+        <a asp-area="Admin" asp-controller="CopyManagement" asp-action="Create" asp-route-mediaItemId="@Model.SelectedMediaItemId" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Add Physical Copy
+        </a>
+    </div>
+</div>
+
+<form asp-area="Admin" asp-controller="CopyManagement" asp-action="Index" method="get" class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-7">
+                <label for="mediaItemId" class="form-label small fw-semibold">Filter by Media Title</label>
+                <select id="mediaItemId" name="mediaItemId" class="form-select">
+                    <option value="">All Media Titles</option>
+                    @foreach (var option in Model.MediaOptions)
+                    {
+                        <option value="@option.Id" selected="@(Model.SelectedMediaItemId == option.Id)">@option.DisplayText</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <div class="form-check mb-2">
+                    <input id="includeDeleted" name="includeDeleted" type="checkbox" value="true" class="form-check-input" checked="@Model.IncludeDeleted" />
+                    <label for="includeDeleted" class="form-check-label small">Show archived</label>
+                </div>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-dark">Filter</button>
+            </div>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Copies.Any())
+{
+    <div class="alert alert-info">No physical copies match the current filter.</div>
+}
+else
+{
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Inventory #</th>
+                        <th>Media Title</th>
+                        <th>Condition</th>
+                        <th>Status</th>
+                        <th>Shelf Location</th>
+                        <th>Acquired</th>
+                        <th class="text-center">Record</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var copy in Model.Copies)
+                    {
+                        string statusBadgeClass = copy.Status switch
+                        {
+                            CopyStatus.Available => "bg-success",
+                            CopyStatus.Reserved => "bg-info text-dark",
+                            CopyStatus.Loaned => "bg-warning text-dark",
+                            CopyStatus.InMaintenance => "bg-secondary",
+                            CopyStatus.Lost => "bg-danger",
+                            _ => "bg-secondary",
+                        };
+
+                        <tr class="@(copy.IsDeleted ? "table-secondary text-muted" : string.Empty)">
+                            <td class="fw-semibold font-monospace">@copy.InventoryNumber</td>
+                            <td>
+                                <div>@copy.MediaTitle</div>
+                                <small class="text-muted">@copy.MediaType</small>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">@copy.Condition</span></td>
+                            <td><span class="badge @statusBadgeClass">@copy.Status</span></td>
+                            <td>@(string.IsNullOrWhiteSpace(copy.ShelfLocation) ? "-" : copy.ShelfLocation)</td>
+                            <td>@copy.AcquiredOn.ToString("yyyy-MM-dd")</td>
+                            <td class="text-center">
+                                @if (copy.IsDeleted)
+                                {
+                                    <span class="badge bg-secondary">Archived</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success-subtle text-success">Active</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-area="Admin" asp-controller="CopyManagement" asp-action="Edit" asp-route-id="@copy.Id"
+                                   class="btn btn-sm btn-outline-primary me-1">
+                                    Edit
+                                </a>
+                                @if (copy.IsDeleted)
+                                {
+                                    <form asp-area="Admin" asp-controller="CopyManagement" asp-action="Restore" asp-route-id="@copy.Id" method="post" class="d-inline">
+                                        <input type="hidden" name="mediaItemId" value="@Model.SelectedMediaItemId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-success">Restore</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-area="Admin" asp-controller="CopyManagement" asp-action="Delete" asp-route-id="@copy.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('Archive copy @copy.InventoryNumber?');">
+                                        <input type="hidden" name="mediaItemId" value="@Model.SelectedMediaItemId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Archive</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,0 +1,33 @@
+@model PhysicalCopyInputModel
+@{
+    ViewData["Title"] = "Add Physical Copy";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 mb-1">Add Physical Copy</h1>
+        <p class="text-muted mb-0">Register a new physical copy in library inventory.</p>
+    </div>
+    <a asp-area="Admin" asp-controller="CopyManagement" asp-action="Index" class="btn btn-outline-secondary">
+        Back to Copies
+    </a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        <form asp-area="Admin" asp-controller="CopyManagement" asp-action="Create" method="post">
+            <partial name="_CopyFormFieldsPartial" model="Model" />
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <a asp-area="Admin" asp-controller="CopyManagement" asp-action="Index" class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">Create Copy</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

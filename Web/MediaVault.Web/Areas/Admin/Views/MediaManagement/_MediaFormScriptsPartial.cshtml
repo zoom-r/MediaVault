@@ -1,0 +1,30 @@
+<script>
+    (function () {
+        const mediaTypeInput = document.getElementById("mediaTypeSelect");
+        const sections = {
+            Print: document.getElementById("print-fields"),
+            Music: document.getElementById("music-fields"),
+            Video: document.getElementById("video-fields")
+        };
+
+        function updateSubtypeVisibility() {
+            const activeType = mediaTypeInput ? mediaTypeInput.value : "Print";
+
+            Object.entries(sections).forEach(([typeKey, fieldset]) => {
+                if (!fieldset) {
+                    return;
+                }
+
+                const isActive = typeKey === activeType;
+                fieldset.classList.toggle("d-none", !isActive);
+                fieldset.disabled = !isActive;
+            });
+        }
+
+        if (mediaTypeInput && mediaTypeInput.tagName === "SELECT") {
+            mediaTypeInput.addEventListener("change", updateSubtypeVisibility);
+        }
+
+        updateSubtypeVisibility();
+    })();
+</script>

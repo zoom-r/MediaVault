@@ -50,6 +50,21 @@
                                 </a>
                             </li>
                         }
+                        @if (User.IsInRole(GeneralApplicationConstants.AdministratorRoleName))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-danger fw-semibold" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-shield-lock me-1"></i>Admin
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Home" asp-action="Index">Dashboard</a></li>
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="MediaManagement" asp-action="Index">Manage Media</a></li>
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="CopyManagement" asp-action="Index">Manage Copies</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="UserManagement" asp-action="Index">Users &amp; Roles</a></li>
+                                </ul>
+                            </li>
+                        }
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>

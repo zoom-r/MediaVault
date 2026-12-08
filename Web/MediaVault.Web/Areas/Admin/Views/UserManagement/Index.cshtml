@@ -1,0 +1,81 @@
+@model IEnumerable<AdminUserViewModel>
+@{
+    ViewData["Title"] = "Users & Roles";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Users &amp; Roles</h1>
+        <p class="text-muted mb-0">Review library accounts and manage Administrator privileges.</p>
+    </div>
+    <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Dashboard
+    </a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Roles</th>
+                    <th class="text-center">Active Loans</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">
+                            @(string.IsNullOrWhiteSpace(user.FullName) ? "-" : user.FullName)
+                        </td>
+                        <td>@user.Email</td>
+                        <td>
+                            @foreach (var role in user.Roles)
+                            {
+                                string badgeClass = role == GeneralApplicationConstants.AdministratorRoleName
+                                    ? "bg-danger"
+                                    : "bg-secondary";
+                                <span class="badge @badgeClass me-1">@role</span>
+                            }
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-light text-dark border">@user.ActiveLoansCount</span>
+                        </td>
+                        <td class="text-end">
+                            @if (user.IsCurrentUser)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled>
+                                    Current Admin
+                                </button>
+                            }
+                            else if (user.IsAdministrator)
+                            {
+                                <form asp-area="Admin" asp-controller="UserManagement" asp-action="Demote" method="post" class="d-inline"
+                                      onsubmit="return confirm('Remove Administrator role from @user.Email?');">
+                                    <input type="hidden" name="userId" value="@user.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        Demote to User
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-area="Admin" asp-controller="UserManagement" asp-action="Promote" method="post" class="d-inline"
+                                      onsubmit="return confirm('Promote @user.Email to Administrator?');">
+                                    <input type="hidden" name="userId" value="@user.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                        Promote to Admin
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

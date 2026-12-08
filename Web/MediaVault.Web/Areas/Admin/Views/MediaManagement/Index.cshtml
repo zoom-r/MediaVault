@@ -1,0 +1,136 @@
+@model IEnumerable<AdminMediaListItemViewModel>
+@{
+    ViewData["Title"] = "Manage Media";
+    string? searchTerm = ViewData["SearchTerm"] as string;
+    string? category = ViewData["Category"] as string;
+    bool includeDeleted = ViewData["IncludeDeleted"] is bool b && b;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Manage Media</h1>
+        <p class="text-muted mb-0">Add, update, archive, or restore Print, Music, and Video titles.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Dashboard
+        </a>
+        <a asp-area="Admin" asp-controller="MediaManagement" asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Add New Media
+        </a>
+    </div>
+</div>
+
+<form asp-area="Admin" asp-controller="MediaManagement" asp-action="Index" method="get" class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label for="searchTerm" class="form-label small fw-semibold">Search</label>
+                <input id="searchTerm" name="searchTerm" value="@searchTerm" class="form-control" placeholder="Title, creator, or genre..." />
+            </div>
+            <div class="col-md-3">
+                <label for="category" class="form-label small fw-semibold">Media Type</label>
+                <select id="category" name="category" class="form-select">
+                    <option value="">All Types</option>
+                    <option value="@EntityValidationConstants.MediaItem.PrintDiscriminatorValue" selected="@(category == EntityValidationConstants.MediaItem.PrintDiscriminatorValue)">Print</option>
+                    <option value="@EntityValidationConstants.MediaItem.MusicDiscriminatorValue" selected="@(category == EntityValidationConstants.MediaItem.MusicDiscriminatorValue)">Music</option>
+                    <option value="@EntityValidationConstants.MediaItem.VideoDiscriminatorValue" selected="@(category == EntityValidationConstants.MediaItem.VideoDiscriminatorValue)">Video</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <div class="form-check mb-2">
+                    <input id="includeDeleted" name="includeDeleted" type="checkbox" value="true" class="form-check-input" checked="@includeDeleted" />
+                    <label for="includeDeleted" class="form-check-label small">Show archived</label>
+                </div>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-dark">Filter</button>
+            </div>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No media items match the current filter.</div>
+}
+else
+{
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Creator</th>
+                        <th>Type</th>
+                        <th>Genre</th>
+                        <th class="text-center">Year</th>
+                        <th class="text-center">Copies</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr class="@(item.IsDeleted ? "table-secondary text-muted" : string.Empty)">
+                            <td class="fw-semibold">
+                                @if (!item.IsDeleted)
+                                {
+                                    <a asp-area="" asp-controller="Media" asp-action="Details" asp-route-id="@item.Id" class="text-decoration-none">
+                                        @item.Title
+                                    </a>
+                                }
+                                else
+                                {
+                                    @item.Title
+                                }
+                            </td>
+                            <td>@item.Creator</td>
+                            <td><span class="badge bg-dark-subtle text-dark">@item.MediaType</span></td>
+                            <td>@item.Genre</td>
+                            <td class="text-center">@item.ReleaseYear</td>
+                            <td class="text-center">
+                                <span class="badge bg-light text-dark border">@item.AvailableCopies / @item.TotalCopies</span>
+                            </td>
+                            <td class="text-center">
+                                @if (item.IsDeleted)
+                                {
+                                    <span class="badge bg-secondary">Archived</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-area="Admin" asp-controller="MediaManagement" asp-action="Edit" asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-outline-primary me-1">
+                                    Edit
+                                </a>
+                                <a asp-area="Admin" asp-controller="CopyManagement" asp-action="Index" asp-route-mediaItemId="@item.Id"
+                                   class="btn btn-sm btn-outline-secondary me-1">
+                                    Copies
+                                </a>
+                                @if (item.IsDeleted)
+                                {
+                                    <form asp-area="Admin" asp-controller="MediaManagement" asp-action="Restore" asp-route-id="@item.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-success">Restore</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-area="Admin" asp-controller="MediaManagement" asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('Archive @item.Title from the public catalog?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Archive</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
