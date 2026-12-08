@@ -26,5 +26,200 @@
         }
 
         updateSubtypeVisibility();
+
+        const dropzone = document.getElementById("coverDropzone");
+        const fileInput = document.getElementById("coverImageInput");
+        const existingCoverInput = document.getElementById("existingCoverImageUrl");
+        const previewWrapper = document.getElementById("coverPreviewWrapper");
+        const previewImg = document.getElementById("coverPreviewImg");
+        const fileNameLabel = document.getElementById("coverFileName");
+        const previewHint = document.getElementById("coverPreviewHint");
+        const clearBtn = document.getElementById("clearCoverSelectionBtn");
+        const removeCheckbox = document.getElementById("removeCoverImage");
+        const clientError = document.getElementById("coverUploadClientError");
+
+        if (!dropzone || !fileInput || !previewWrapper || !previewImg) {
+            return;
+        }
+
+        const maxBytes = 5 * 1024 * 1024;
+        const allowedExtensions = [".jpg", ".jpeg", ".png", ".webp"];
+        let activeObjectUrl = null;
+
+        function revokeActiveObjectUrl() {
+            if (activeObjectUrl) {
+                URL.revokeObjectURL(activeObjectUrl);
+                activeObjectUrl = null;
+            }
+        }
+
+        function setClientError(message) {
+            if (!clientError) {
+                return;
+            }
+
+            if (message) {
+                clientError.textContent = message;
+                clientError.classList.remove("d-none");
+            } else {
+                clientError.textContent = "";
+                clientError.classList.add("d-none");
+            }
+        }
+
+        function restoreExistingOrEmptyPreview() {
+            revokeActiveObjectUrl();
+            const existingUrl = existingCoverInput ? existingCoverInput.value.trim() : "";
+
+            if (clearBtn) {
+                clearBtn.classList.add("d-none");
+            }
+
+            if (existingUrl && !(removeCheckbox && removeCheckbox.checked)) {
+                previewImg.src = existingUrl;
+                previewImg.classList.remove("d-none");
+                if (fileNameLabel) {
+                    fileNameLabel.textContent = existingUrl.split("/").pop() || "Current cover";
+                }
+                if (previewHint) {
+                    previewHint.textContent = "Current cover image";
+                }
+                previewWrapper.classList.remove("d-none");
+            } else if (existingUrl && removeCheckbox && removeCheckbox.checked) {
+                previewImg.src = "";
+                previewImg.classList.add("d-none");
+                if (fileNameLabel) {
+                    fileNameLabel.textContent = "Cover will be removed on save";
+                }
+                if (previewHint) {
+                    previewHint.textContent = "Placeholder image will be displayed after saving.";
+                }
+                previewWrapper.classList.remove("d-none");
+            } else {
+                previewImg.src = "";
+                previewWrapper.classList.add("d-none");
+            }
+        }
+
+        function validateClientFile(file) {
+            const lowerName = (file.name || "").toLowerCase();
+            const hasValidExt = allowedExtensions.some((ext) => lowerName.endsWith(ext));
+            if (!hasValidExt) {
+                return "Only .jpg, .jpeg, .png, and .webp cover images are allowed.";
+            }
+
+            if (file.size <= 0) {
+                return "Uploaded cover image file is empty.";
+            }
+
+            if (file.size > maxBytes) {
+                return "Cover image file size must not exceed 5 MB.";
+            }
+
+            return null;
+        }
+
+        function handleFileSelection(file) {
+            if (!file) {
+                restoreExistingOrEmptyPreview();
+                return;
+            }
+
+            const error = validateClientFile(file);
+            if (error) {
+                fileInput.value = "";
+                setClientError(error);
+                restoreExistingOrEmptyPreview();
+                return;
+            }
+
+            setClientError(null);
+            if (removeCheckbox) {
+                removeCheckbox.checked = false;
+            }
+
+            revokeActiveObjectUrl();
+            activeObjectUrl = URL.createObjectURL(file);
+
+            previewImg.src = activeObjectUrl;
+            previewImg.classList.remove("d-none");
+            if (fileNameLabel) {
+                fileNameLabel.textContent = file.name;
+            }
+            if (previewHint) {
+                previewHint.textContent = "Selected file ready to upload";
+            }
+            if (clearBtn) {
+                clearBtn.classList.remove("d-none");
+            }
+            previewWrapper.classList.remove("d-none");
+        }
+
+        dropzone.addEventListener("click", () => fileInput.click());
+
+        dropzone.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                fileInput.click();
+            }
+        });
+
+        ["dragenter", "dragover"].forEach((eventName) => {
+            dropzone.addEventListener(eventName, (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                dropzone.classList.add("is-dragover");
+            });
+        });
+
+        ["dragleave", "dragend"].forEach((eventName) => {
+            dropzone.addEventListener(eventName, (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                dropzone.classList.remove("is-dragover");
+            });
+        });
+
+        dropzone.addEventListener("drop", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            dropzone.classList.remove("is-dragover");
+
+            const files = event.dataTransfer && event.dataTransfer.files;
+            if (!files || files.length === 0) {
+                return;
+            }
+
+            const droppedFile = files[0];
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(droppedFile);
+            fileInput.files = dataTransfer.files;
+            handleFileSelection(droppedFile);
+        });
+
+        fileInput.addEventListener("change", () => {
+            const selected = fileInput.files && fileInput.files.length > 0 ? fileInput.files[0] : null;
+            handleFileSelection(selected);
+        });
+
+        if (clearBtn) {
+            clearBtn.addEventListener("click", () => {
+                fileInput.value = "";
+                setClientError(null);
+                restoreExistingOrEmptyPreview();
+            });
+        }
+
+        if (removeCheckbox) {
+            removeCheckbox.addEventListener("change", () => {
+                if (removeCheckbox.checked && fileInput.files && fileInput.files.length > 0) {
+                    fileInput.value = "";
+                    setClientError(null);
+                }
+                restoreExistingOrEmptyPreview();
+            });
+        }
+
+        window.addEventListener("beforeunload", revokeActiveObjectUrl);
     })();
 </script>

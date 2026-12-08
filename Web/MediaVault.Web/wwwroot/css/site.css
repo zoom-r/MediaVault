@@ -56,3 +56,27 @@ body {
 .hero-banner {
   background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #334155 100%);
 }
+
+.cover-dropzone {
+  border: 2px dashed #cbd5e1;
+  border-radius: 0.5rem;
+  background-color: #f8fafc;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.cover-dropzone:hover,
+.cover-dropzone:focus-visible,
+.cover-dropzone.is-dragover {
+  border-color: #0d6efd;
+  background-color: #eff6ff;
+  outline: none;
+}
+
+.cover-preview-thumb {
+  width: 96px;
+  height: 132px;
+  object-fit: cover;
+  border-radius: 0.375rem;
+  background-color: #1e293b;
+}

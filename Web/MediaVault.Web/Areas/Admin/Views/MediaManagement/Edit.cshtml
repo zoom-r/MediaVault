@@ -15,7 +15,7 @@
 
 <div class="card shadow-sm border-0">
     <div class="card-body p-4">
-        <form asp-area="Admin" asp-controller="MediaManagement" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <form asp-area="Admin" asp-controller="MediaManagement" asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
             <input asp-for="Id" type="hidden" />
             <partial name="_MediaFormFieldsPartial" model="Model" />
 

@@ -5,6 +5,8 @@ using MediaVault.Data.Models;
 using MediaVault.Data.Seeding;
 using MediaVault.Services.Data;
 using MediaVault.Services.Data.Interfaces;
+using MediaVault.Web.Services;
+using MediaVault.Web.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -30,6 +32,7 @@ public class Program
         builder.Services.AddScoped<IAdminMediaService, AdminMediaService>();
         builder.Services.AddScoped<IAdminCopyService, AdminCopyService>();
         builder.Services.AddScoped<IUserManagementService, UserManagementService>();
+        builder.Services.AddScoped<ICoverImageService, CoverImageService>();
         
         builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
             .AddRoles<IdentityRole>()
@@ -67,6 +70,7 @@ public class Program
         app.UseAuthentication();
         app.UseAuthorization();
 
+        app.UseStaticFiles();
         app.MapStaticAssets();
         app.MapControllerRoute(
             name: "areas",

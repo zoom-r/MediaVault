@@ -1,4 +1,5 @@
 using MediaVault.Services.Data.Interfaces;
+using MediaVault.Web.Services.Interfaces;
 using MediaVault.Web.ViewModels.Admin;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,10 +8,14 @@ namespace MediaVault.Web.Areas.Admin.Controllers;
 public class MediaManagementController : BaseAdminController
 {
     private readonly IAdminMediaService adminMediaService;
+    private readonly ICoverImageService coverImageService;
 
-    public MediaManagementController(IAdminMediaService adminMediaService)
+    public MediaManagementController(
+        IAdminMediaService adminMediaService,
+        ICoverImageService coverImageService)
     {
         this.adminMediaService = adminMediaService;
+        this.coverImageService = coverImageService;
     }
 
     [HttpGet]
@@ -35,16 +40,35 @@ public class MediaManagementController : BaseAdminController
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(MediaFormInputModel model)
+    public async Task<IActionResult> Create(MediaFormInputModel model, IFormFile? coverImage)
     {
+        model.CoverImageUrl = null;
+        this.ValidateUploadedCover(coverImage);
+
         if (!this.ModelState.IsValid)
         {
             return this.View(model);
         }
 
+        string? uploadedCoverUrl = null;
+        if (coverImage != null)
+        {
+            var uploadResult = await this.coverImageService.SaveCoverAsync(coverImage);
+            if (!uploadResult.Succeeded)
+            {
+                this.ModelState.AddModelError("coverImage", uploadResult.ErrorMessage ?? "Cover image upload failed.");
+                return this.View(model);
+            }
+
+            uploadedCoverUrl = uploadResult.RelativeUrl;
+            model.CoverImageUrl = uploadedCoverUrl;
+        }
+
         var result = await this.adminMediaService.CreateMediaAsync(model);
         if (!result.Succeeded)
         {
+            this.coverImageService.DeleteCustomCover(uploadedCoverUrl);
+            model.CoverImageUrl = null;
             this.ModelState.AddModelError(string.Empty, result.Message);
             return this.View(model);
         }
@@ -72,25 +96,67 @@ public class MediaManagementController : BaseAdminController
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(Guid id, MediaFormInputModel model)
+    public async Task<IActionResult> Edit(
+        Guid id,
+        MediaFormInputModel model,
+        IFormFile? coverImage,
+        bool removeCoverImage = false)
     {
         if (id == Guid.Empty)
         {
             return this.BadRequest();
         }
 
+        var existing = await this.adminMediaService.GetMediaForEditAsync(id);
+        if (existing == null)
+        {
+            return this.NotFound();
+        }
+
         model.Id = id;
+        model.CoverImageUrl = existing.CoverImageUrl;
+        this.ValidateUploadedCover(coverImage);
 
         if (!this.ModelState.IsValid)
         {
             return this.View(model);
         }
 
+        string? uploadedCoverUrl = null;
+        bool shouldDeletePrevious = false;
+
+        if (coverImage != null)
+        {
+            var uploadResult = await this.coverImageService.SaveCoverAsync(coverImage);
+            if (!uploadResult.Succeeded)
+            {
+                this.ModelState.AddModelError("coverImage", uploadResult.ErrorMessage ?? "Cover image upload failed.");
+                return this.View(model);
+            }
+
+            uploadedCoverUrl = uploadResult.RelativeUrl;
+            model.CoverImageUrl = uploadedCoverUrl;
+            shouldDeletePrevious = true;
+        }
+        else if (removeCoverImage)
+        {
+            model.CoverImageUrl = null;
+            shouldDeletePrevious = true;
+        }
+
         var result = await this.adminMediaService.EditMediaAsync(id, model);
         if (!result.Succeeded)
         {
+            this.coverImageService.DeleteCustomCover(uploadedCoverUrl);
+            model.CoverImageUrl = existing.CoverImageUrl;
             this.ModelState.AddModelError(string.Empty, result.Message);
             return this.View(model);
+        }
+
+        if (shouldDeletePrevious &&
+            !string.Equals(existing.CoverImageUrl, model.CoverImageUrl, StringComparison.OrdinalIgnoreCase))
+        {
+            this.coverImageService.DeleteCustomCover(existing.CoverImageUrl);
         }
 
         this.SetFeedbackMessage(result);
@@ -115,5 +181,19 @@ public class MediaManagementController : BaseAdminController
         this.SetFeedbackMessage(result);
 
         return this.RedirectToAction(nameof(this.Index), new { includeDeleted = true });
+    }
+
+    private void ValidateUploadedCover(IFormFile? coverImage)
+    {
+        if (coverImage == null)
+        {
+            return;
+        }
+
+        string? error = this.coverImageService.ValidateCover(coverImage);
+        if (error != null)
+        {
+            this.ModelState.AddModelError("coverImage", error);
+        }
     }
 }

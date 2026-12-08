@@ -15,7 +15,7 @@
 
 <div class="card shadow-sm border-0">
     <div class="card-body p-4">
-        <form asp-area="Admin" asp-controller="MediaManagement" asp-action="Create" method="post">
+        <form asp-area="Admin" asp-controller="MediaManagement" asp-action="Create" method="post" enctype="multipart/form-data">
             <partial name="_MediaFormFieldsPartial" model="Model" />
 
             <div class="d-flex justify-content-end gap-2 mt-4">

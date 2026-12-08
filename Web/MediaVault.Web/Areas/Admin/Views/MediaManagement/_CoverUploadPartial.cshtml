@@ -1,0 +1,66 @@
+@model MediaFormInputModel
+@{
+    bool hasExistingCover = !string.IsNullOrWhiteSpace(Model.CoverImageUrl);
+}
+
+<div class="col-12">
+    <label for="coverImageInput" class="form-label fw-semibold">Cover Image</label>
+
+    <input asp-for="CoverImageUrl" type="hidden" id="existingCoverImageUrl" />
+    <input type="file"
+           id="coverImageInput"
+           name="coverImage"
+           accept=".jpg,.jpeg,.png,.webp"
+           class="d-none" />
+
+    <div id="coverDropzone"
+         class="cover-dropzone p-4 text-center"
+         role="button"
+         tabindex="0"
+         aria-label="Upload cover image by clicking or dragging a file here">
+        <div class="text-primary mb-2">
+            <i class="bi bi-cloud-arrow-up fs-2"></i>
+        </div>
+        <p class="mb-1 fw-semibold">Drag &amp; drop a cover image here, or click to browse</p>
+        <p class="text-muted small mb-0">Allowed: .jpg, .jpeg, .png, .webp &middot; Max 5 MB</p>
+    </div>
+
+    <div id="coverPreviewWrapper" class="mt-3 p-3 border rounded bg-light @(hasExistingCover ? string.Empty : "d-none")">
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <img id="coverPreviewImg"
+                 src="@(hasExistingCover ? Model.CoverImageUrl : string.Empty)"
+                 alt="Cover preview"
+                 class="cover-preview-thumb shadow-sm" />
+            <div class="flex-grow-1 min-w-0">
+                <div id="coverFileName" class="fw-semibold text-truncate">
+                    @(hasExistingCover ? System.IO.Path.GetFileName(Model.CoverImageUrl) : string.Empty)
+                </div>
+                <div id="coverPreviewHint" class="text-muted small">
+                    @(hasExistingCover ? "Current cover image" : "Selected file ready to upload")
+                </div>
+                <div class="mt-2 d-flex flex-wrap align-items-center gap-3">
+                    <button type="button" id="clearCoverSelectionBtn" class="btn btn-sm btn-outline-secondary d-none">
+                        <i class="bi bi-x-lg me-1"></i>Clear selection
+                    </button>
+
+                    @if (hasExistingCover)
+                    {
+                        <div class="form-check mb-0">
+                            <input type="checkbox"
+                                   class="form-check-input"
+                                   id="removeCoverImage"
+                                   name="removeCoverImage"
+                                   value="true" />
+                            <label class="form-check-label small text-danger" for="removeCoverImage">
+                                Remove current cover
+                            </label>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="coverUploadClientError" class="text-danger small mt-1 d-none"></div>
+    @Html.ValidationMessage("coverImage", null, new { @class = "text-danger small d-block mt-1" })
+</div>
